@@ -34,6 +34,9 @@
   --section: 128px;
   --radius: 16px;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --record: #ff5245;
+  --record-strong: #d4291d;
 }
 
 * {
@@ -597,6 +600,228 @@ video:focus-visible {
   opacity: 1;
   transform: none;
 }
+.cards .js-reveal:nth-child(2) {
+  transition-delay: 60ms;
+}
+.cards .js-reveal:nth-child(3) {
+  transition-delay: 120ms;
+}
+
+/* Hero entrance: first view only, CSS so it runs off the main thread and needs no script. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes rise-shot {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+}
+.hero h1,
+.lede,
+.hero .actions,
+.hero .compat {
+  animation: rise 700ms var(--ease) both;
+}
+.lede {
+  animation-delay: 60ms;
+}
+.hero .actions {
+  animation-delay: 120ms;
+}
+.hero .compat {
+  animation-delay: 160ms;
+}
+.stage .shot {
+  animation: rise-shot 1000ms var(--ease) 220ms both;
+}
+
+/* Live transcript playback (explanation). Without script, every line shows in its final state. */
+.live-demo {
+  display: flex;
+  flex-direction: column;
+  min-height: 520px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-deep);
+  overflow: hidden;
+}
+.live-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding-inline: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding-inline: 10px;
+  border: 1px solid var(--record);
+  border-radius: 999px;
+  color: var(--record);
+  font-size: 12px;
+  font-weight: 600;
+}
+.live-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--record);
+}
+.live-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+.live-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 22px;
+  padding: 32px clamp(20px, 6%, 64px) 28px;
+}
+.live-line {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink-2);
+  transition:
+    color 400ms ease,
+    opacity 400ms var(--ease),
+    transform 400ms var(--ease);
+}
+.live-demo:not(.is-playing) .live-line:last-child,
+.live-line.is-current {
+  color: var(--ink);
+}
+.live-line .who {
+  font-size: 12px;
+  font-weight: 600;
+}
+.live-line time {
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--muted);
+}
+.live-line .text {
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.35;
+}
+.live-dock {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12.5px;
+}
+.pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+}
+.pulse i {
+  width: 2px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--ink-2);
+  transition: transform 300ms var(--ease);
+}
+.live-time {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.dock-chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--hover);
+}
+.live-stop {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--record-strong);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Script-driven states */
+.live-demo.is-playing .live-line.is-waiting {
+  display: none;
+}
+.live-demo.is-playing .live-line.is-entering {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.live-demo .word {
+  transition:
+    opacity 240ms var(--ease),
+    filter 240ms var(--ease);
+}
+.live-demo .word.is-hidden {
+  opacity: 0;
+  filter: blur(3px);
+}
+.live-demo.is-speaking .pulse i {
+  transform: scaleY(var(--level, 1));
+}
+.live-demo.is-resetting .live-lines {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.live-lines {
+  transition: opacity 300ms ease;
+}
+
+.caret {
+  width: 1.5px;
+  height: 16px;
+  margin-left: 1px;
+  background: var(--ink);
+  opacity: 0;
+}
+[data-search-demo].is-typing .caret {
+  opacity: 1;
+  animation: blink 1s steps(2, start) infinite;
+}
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+.mock .mock-row {
+  transition:
+    opacity 300ms var(--ease),
+    transform 300ms var(--ease);
+}
+.mock .mock-row.is-hidden {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* Mobile menu opens with a short fade and drop (occasional action). */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.menu[open] .menu-panel {
+  animation: menu-in 220ms var(--ease) both;
+}
 
 @media (max-width: 1100px) {
   :root {
@@ -815,5 +1040,32 @@ video:focus-visible {
   }
   .button {
     transition: none;
+  }
+  /* Fewer, gentler: keep fades, drop movement. */
+  .hero h1,
+  .lede,
+  .hero .actions,
+  .hero .compat,
+  .stage .shot,
+  .menu[open] .menu-panel {
+    animation: fade 200ms ease both;
+  }
+  .live-line,
+  .mock .mock-row,
+  .live-demo .word {
+    transition: none;
+  }
+}
+@media (max-width: 760px) {
+  .live-demo {
+    min-height: 440px;
+  }
+  .live-dock .dock-chip {
+    display: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }

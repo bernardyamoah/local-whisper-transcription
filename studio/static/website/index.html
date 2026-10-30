@@ -157,14 +157,52 @@
           <p>Your microphone and the call audio, transcribed live.</p>
         </div>
         <div class="record-grid">
-          <img
-            class="shot framed"
-            src="./media/app-live.webp"
-            width="1800"
-            height="1126"
-            alt="A live recording with the transcript growing line by line and bookmark buttons in a floating dock"
-            decoding="async"
-          />
+          <div
+            class="live-demo"
+            role="img"
+            aria-label="A live recording: the transcript grows line by line while a timer runs, with bookmark buttons and Stop and save in a floating dock"
+            data-live-demo
+          >
+            <div class="live-top">
+              <span class="live-pill"><i></i>Recording</span>
+              <span class="live-name">Weekly sync — design &amp; eng</span>
+            </div>
+            <div class="live-lines">
+              <p class="live-line">
+                <span class="who">Bernard <time>18:02</time></span>
+                <span class="text"
+                  >So the island stays pinned while I switch apps.</span
+                >
+              </p>
+              <p class="live-line">
+                <span class="who">Kofi <time>18:15</time></span>
+                <span class="text"
+                  >And it shows the last line, so you know it's still
+                  listening.</span
+                >
+              </p>
+              <p class="live-line">
+                <span class="who">Ama <time>18:29</time></span>
+                <span class="text"
+                  >Can we bookmark from there too? One click, no form.</span
+                >
+              </p>
+              <p class="live-line">
+                <span class="who">Kofi <time>18:41</time></span>
+                <span class="text"
+                  >Totally, and it should drop a marker right where you
+                  clicked.</span
+                >
+              </p>
+            </div>
+            <div class="live-dock">
+              <span class="pulse"><i></i><i></i><i></i><i></i><i></i></span>
+              <time class="live-time">18:42</time>
+              <span class="dock-chip">Decision</span>
+              <span class="dock-chip">Action</span>
+              <span class="live-stop">Stop &amp; save</span>
+            </div>
+          </div>
           <ul class="points">
             <li>
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
@@ -218,11 +256,12 @@
               Search every transcript you've ever made: titles, speakers, and
               words.
             </p>
-            <div class="mock">
+            <div class="mock" data-search-demo>
               <div class="mock-search">
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                   <use href="./icons.svg#search" /></svg
-                >flag on friday
+                ><span class="typed">flag on friday</span
+                ><i class="caret" aria-hidden="true"></i>
               </div>
               <div class="mock-row">
                 <span>Product review — onboarding</span><time>13:02</time>
@@ -238,7 +277,7 @@
               Decisions, action items, and questions, with timestamps you can
               click.
             </p>
-            <div class="mock">
+            <div class="mock" data-notes-demo>
               <div class="mock-row">
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                   <use href="./icons.svg#check" /></svg
