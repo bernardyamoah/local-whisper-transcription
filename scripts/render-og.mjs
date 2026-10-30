@@ -1,9 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const [mark, studio] = await Promise.all([
-  readFile("studio/static/mark.svg", "base64"),
+// Renders website/media/og-whisper-studio.png (1200×630) in the website's design:
+// neutral graphite, Instrument Sans and Figtree, and the real transcript screenshot.
+const [mark, studio, display, body] = await Promise.all([
+  readFile("website/media/mark.svg", "base64"),
   readFile("website/media/app-transcript.webp", "base64"),
+  readFile("website/fonts/instrument-sans-latin.woff2", "base64"),
+  readFile("website/fonts/figtree-latin.woff2", "base64"),
 ]);
 
 const browser = await chromium.launch();
@@ -18,126 +22,101 @@ await page.setContent(`
     <head>
       <meta charset="utf-8" />
       <style>
+        @font-face {
+          font-family: "Instrument Sans";
+          src: url(data:font/woff2;base64,${display}) format("woff2");
+          font-weight: 400 600;
+        }
+        @font-face {
+          font-family: "Figtree";
+          src: url(data:font/woff2;base64,${body}) format("woff2");
+          font-weight: 400 600;
+        }
+        :root {
+          --paper: #141416;
+          --line: #2a2a2e;
+          --ink: #ececee;
+          --ink-2: #a1a1a6;
+          --hover: #242428;
+        }
         * { box-sizing: border-box; }
         html, body { width: 1200px; height: 630px; margin: 0; overflow: hidden; }
         body {
           position: relative;
-          color: #25332b;
-          background:
-            radial-gradient(circle at 84% 18%, rgba(179, 217, 197, .72), transparent 34%),
-            radial-gradient(circle at 55% 105%, rgba(239, 190, 164, .38), transparent 37%),
-            #fafbf8;
-          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+          background: var(--paper);
+          color: var(--ink);
+          font-family: "Figtree", sans-serif;
           -webkit-font-smoothing: antialiased;
-        }
-        body::after {
-          content: "";
-          position: absolute;
-          inset: 0;
-          background-image: radial-gradient(rgba(37, 51, 43, .1) .55px, transparent .55px);
-          background-size: 7px 7px;
-          opacity: .14;
-          pointer-events: none;
         }
         .copy {
           position: absolute;
-          z-index: 2;
-          top: 64px;
-          left: 68px;
-          width: 490px;
+          top: 72px;
+          left: 72px;
+          width: 470px;
         }
         .wordmark {
           display: flex;
           align-items: center;
-          gap: 13px;
-          font-size: 26px;
-          font-weight: 680;
-          letter-spacing: -1px;
+          gap: 12px;
+          font: 500 26px/1 "Instrument Sans", sans-serif;
+          letter-spacing: -0.3px;
         }
-        .wordmark img { width: 46px; height: 46px; }
-        .wordmark span { color: #6e7b72; font-size: 17px; font-weight: 480; letter-spacing: -.2px; }
+        .wordmark img { width: 40px; height: 40px; border-radius: 10px; }
         h1 {
-          margin: 58px 0 22px;
-          font-size: 74px;
-          font-weight: 620;
-          line-height: .98;
-          letter-spacing: -5.2px;
+          margin: 92px 0 22px;
+          font: 500 64px/1.04 "Instrument Sans", sans-serif;
+          letter-spacing: -1.6px;
         }
-        h1 span { color: #688e78; }
         p {
-          width: 430px;
           margin: 0;
-          color: #667269;
-          font-size: 22px;
-          line-height: 1.42;
-          letter-spacing: -.45px;
+          color: var(--ink-2);
+          font-size: 21px;
+          line-height: 1.45;
         }
-        .details {
-          display: flex;
-          gap: 9px;
-          margin-top: 30px;
-        }
-        .details span {
-          padding: 9px 13px;
-          border: 1px solid rgba(55, 90, 70, .16);
-          border-radius: 999px;
-          background: rgba(255,255,255,.6);
-          color: #496153;
-          font-size: 13px;
-          font-weight: 560;
-        }
-        .window {
-          position: absolute;
-          z-index: 1;
-          top: 85px;
-          left: 594px;
-          width: 720px;
-          height: 500px;
-          overflow: hidden;
-          border: 1px solid rgba(89, 119, 100, .22);
-          border-radius: 22px;
-          background: #f3f1e9;
-          box-shadow: 0 34px 80px rgba(43, 67, 52, .22), 0 4px 14px rgba(43, 67, 52, .1);
-          transform: rotate(-1.8deg);
-        }
-        .bar {
-          height: 38px;
-          display: flex;
+        .pill {
+          display: inline-flex;
           align-items: center;
-          padding: 0 15px;
-          gap: 7px;
-          background: #eceee8;
-          border-bottom: 1px solid #d8ddd5;
+          gap: 8px;
+          margin-top: 30px;
+          padding: 9px 14px;
+          border-radius: 999px;
+          background: var(--hover);
+          color: var(--ink-2);
+          font-size: 15px;
+          font-weight: 500;
         }
-        .bar i { width: 9px; height: 9px; border-radius: 50%; background: #c8cdc5; }
-        .bar i:first-child { background: #e29b90; }
-        .bar i:nth-child(2) { background: #dfc180; }
-        .bar i:last-child { background: #9bbba1; }
-        .window > img {
-          width: 720px;
-          height: auto;
-          display: block;
+        .pill svg { width: 15px; height: 15px; }
+        .shot {
+          position: absolute;
+          top: 96px;
+          left: 586px;
+          width: 920px;
+          border: 1px solid var(--line);
+          border-radius: 16px;
+          box-shadow: 0 40px 90px -10px rgb(0 0 0 / 0.8);
         }
       </style>
     </head>
     <body>
       <section class="copy">
         <div class="wordmark">
-          <img src="data:image/svg+xml;base64,${mark}" alt="" />
-          whisper <span>Studio</span>
+          <img src="data:image/svg+xml;base64,${mark}" alt="" />Whisper Studio
         </div>
-        <h1>Every word.<br /><span>Worth keeping.</span></h1>
-        <p>Turn audio and video into editable words. Entirely on your Mac.</p>
-        <div class="details"><span>Local by design</span><span>Made for Apple silicon</span></div>
+        <h1>Private transcription for your Mac.</h1>
+        <p>Record meetings or import audio and video. Nothing uploaded unless you choose to.</p>
+        <div class="pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+          </svg>
+          Runs on Apple silicon, works offline
+        </div>
       </section>
-      <section class="window">
-        <div class="bar"><i></i><i></i><i></i></div>
-        <img src="data:image/webp;base64,${studio}" alt="" />
-      </section>
+      <img class="shot" src="data:image/webp;base64,${studio}" alt="" />
     </body>
   </html>
 `);
 
+await page.evaluate(() => document.fonts.ready);
 await page.screenshot({
   path: "website/media/og-whisper-studio.png",
   type: "png",
