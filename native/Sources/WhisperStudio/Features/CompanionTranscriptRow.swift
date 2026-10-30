@@ -10,7 +10,7 @@ struct CompanionTranscriptRow: View {
 
     var body: some View {
         StaggeredTranscriptLine(text: line.text, active: active)
-            .foregroundStyle(active ? Color.primary : Color.secondary)
+            .foregroundStyle(active ? StudioStyle.ink : StudioStyle.ink2)
             .opacity(reduceMotion || entered ? 1 : 0)
             .blur(radius: reduceMotion || entered ? 0 : 3)
             .offset(y: reduceMotion || entered ? 0 : 7)

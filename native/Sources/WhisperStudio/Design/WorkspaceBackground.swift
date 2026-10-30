@@ -2,7 +2,7 @@ import SwiftUI
 
 struct WorkspaceBackground: View {
     var body: some View {
-        Color(nsColor: .windowBackgroundColor)
+        StudioStyle.paper
         .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
     }
 }

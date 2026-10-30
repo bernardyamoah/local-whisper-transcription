@@ -4,79 +4,83 @@ struct CaptureView: View {
     @Environment(StudioStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var targeted = false
-    @State private var options = false
 
     var body: some View {
-        @Bindable var store = store
-        ScrollView {
-            VStack(spacing: 20) {
-                HStack {
-                    Text(store.recording.active ? "Your meeting" : "New transcription").font(.title2).bold()
-                    Spacer()
-                    Button("Library", systemImage: "square.stack") { store.route = .library }.studioButton(.ghost)
-                }.padding(.bottom, 8)
-                if store.recording.active {
-                    LiveRecordingView()
-                } else {
-                    Spacer(minLength: 12)
-                    CompanionOrb(active: true).frame(width: 170, height: 170)
-                        .scaleEffect(targeted ? 1.08 : 1)
-                    VStack(spacing: 10) {
-                        Text(store.busy ? "Bringing it in…" : store.imported?.name ?? (targeted ? "Let it land." : "What’s on your mind?")).font(.title).bold().multilineTextAlignment(.center).lineLimit(2)
-                        if let media = store.imported {
-                            Text(StudioStyle.time(media.duration)).font(.body).monospacedDigit().foregroundStyle(.secondary)
-                        } else {
-                            Text("Drop a recording. Or start something new.").foregroundStyle(.secondary)
-                        }
-                    }
-                    StudioGlassGroup(spacing: 12) {
-                        HStack(spacing: 12) {
-                            if store.imported != nil {
-                                Button("Transcribe", systemImage: "sparkles") { Task { await store.transcribe() } }.studioButton(.primary)
-                                Button("Choose another") { store.showImporter = true }.studioButton()
-                            } else {
-                                Button("Choose file", systemImage: "arrow.up.doc") { store.showImporter = true }.studioButton(.primary)
-                                Button("Record meeting", systemImage: "mic") { Task { await store.startRecording() } }.studioButton()
-                            }
-                        }
-                    }.controlSize(.regular).disabled(store.busy)
-                    if store.busy { ProgressView().controlSize(.small) }
-                    VStack(spacing: 0) {
-                        Button {
-                            withAnimation(reduceMotion ? nil : StudioStyle.spring) { options.toggle() }
-                        } label: {
-                            HStack(spacing: 10) {
-                                Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold))
-                                    .rotationEffect(.degrees(options ? 90 : 0))
-                                Text("Options")
-                                Spacer()
-                                Text("\(store.preferences.transcriptionProvider == "local" ? "On this Mac" : "Deepgram") · \(store.selectedTemplate?.name ?? "Meeting")")
-                                    .font(.callout).foregroundStyle(.secondary)
-                            }
-                            .padding(16).frame(maxWidth: .infinity, minHeight: 52)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityValue(options ? "Expanded" : "Collapsed")
-                        if options {
-                            CaptureOptions().padding(16).padding(.top, -4)
-                                .transition(.opacity)
-                        }
-                    }
-                    .background(.primary.opacity(0.035), in: .rect(cornerRadius: 16))
-                    .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
-                    .padding(.top, 24)
-                    Spacer(minLength: 36)
-                }
-            }.padding(24).frame(maxWidth: 680).frame(maxWidth: .infinity)
+        if store.recording.active {
+            // The live view owns its own scrolling and pins the control dock, so it must not sit in a ScrollView.
+            LiveRecordingView()
+        } else {
+            setup
         }
-        .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(StudioStyle.accent, lineWidth: targeted ? 2 : 0).padding(12).allowsHitTesting(false) }
+    }
+
+    private var setup: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Group {
+                    Text("New transcription").font(.system(size: 26, weight: .semibold)).tracking(-0.4).foregroundStyle(StudioStyle.ink)
+                    Group {
+                        if let media = store.imported { fileRow(media) }
+                        else {
+                            HStack(spacing: 16) {
+                                LibraryStartCard(title: "Record", subtitle: "Microphone and call audio", icon: "mic.fill", prominent: true) {
+                                    Task { await store.startRecording() }
+                                }
+                                LibraryStartCard(title: targeted ? "Drop to import" : "Import", subtitle: "Drop a file or choose one", icon: "arrow.down.to.line", prominent: false) {
+                                    store.showImporter = true
+                                }
+                            }.disabled(store.busy)
+                        }
+                    }.padding(.top, 24)
+                    CaptureOptions(showName: store.imported == nil)
+                        .padding(22)
+                        .background(StudioStyle.surface, in: .rect(cornerRadius: 16))
+                        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(StudioStyle.line) }
+                        .padding(.top, 20)
+                    HStack(spacing: 10) {
+                        Label(store.preferences.transcriptionProvider == "local" ? "Stays on this Mac" : "Sent to Deepgram", systemImage: store.preferences.transcriptionProvider == "local" ? "lock" : "cloud")
+                            .font(.caption).foregroundStyle(StudioStyle.ink3)
+                        Spacer()
+                        if store.busy { ProgressView().controlSize(.small) }
+                        if store.imported != nil {
+                            Button("Transcribe") { Task { await store.transcribe() } }.studioButton(.primary).keyboardShortcut(.defaultAction)
+                        } else {
+                            Button("Choose file", systemImage: "square.and.arrow.down") { store.showImporter = true }.studioButton()
+                            Button("Start recording", systemImage: "mic.fill") { Task { await store.startRecording() } }.studioButton(.primary)
+                        }
+                    }.disabled(store.busy).padding(.top, 18)
+                }
+            }
+            .padding(.horizontal, 48).padding(.top, 52).padding(.bottom, 36)
+            .frame(maxWidth: 720, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 20).strokeBorder(StudioStyle.ink, lineWidth: targeted ? 2 : 0)
+                .padding(16).allowsHitTesting(false)
+        }
         .dropDestination(for: URL.self) { urls, _ in
             guard let file = urls.first, file.isFileURL, !store.recording.active, !store.busy else { return false }
             Task { await store.importFile(file) }; return true
         } isTargeted: { targeted = $0 }
         .animation(reduceMotion ? nil : StudioStyle.spring, value: targeted)
         .animation(reduceMotion ? nil : StudioStyle.spring, value: store.recording.active)
+    }
+
+    private func fileRow(_ media: ImportedMedia) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "waveform").font(.system(size: 15, weight: .medium)).foregroundStyle(StudioStyle.ink)
+                .frame(width: 36, height: 36).background(StudioStyle.hover, in: .rect(cornerRadius: 9))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(media.name).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(StudioStyle.ink).lineLimit(1)
+                Text(store.busy ? "Bringing it in…" : "\(StudioStyle.time(media.duration)), \(ByteCountFormatter.string(fromByteCount: Int64(media.size), countStyle: .file))")
+                    .font(.caption).foregroundStyle(StudioStyle.ink3)
+            }
+            Spacer()
+            Button("Choose another") { store.showImporter = true }.studioButton().disabled(store.busy)
+        }
+        .padding(14)
+        .background(StudioStyle.surface, in: .rect(cornerRadius: 12))
+        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(StudioStyle.line) }
     }
 }

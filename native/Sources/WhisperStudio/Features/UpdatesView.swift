@@ -5,55 +5,61 @@ struct UpdatesView: View {
     @AppStorage("automaticallyDownloadUpdates") private var automaticallyDownload = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                Surface {
-                    VStack(alignment: .leading, spacing: 20) {
-                        HStack(spacing: 14) {
-                            Image(systemName: statusIcon).font(.system(size: 28)).foregroundStyle(statusColor)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(statusTitle).font(.headline)
-                                Text(statusDetail).font(.callout).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            action
-                        }
-                        Divider().opacity(0.4)
-                        SettingsRow(title: "Installed version") { Text(store.updates.currentVersion).foregroundStyle(.secondary) }
-                        if let release = store.updates.latest {
-                            SettingsRow(title: "Latest version") { Text(release.version).foregroundStyle(.secondary) }
-                            SettingsRow(title: "Download size") {
-                                Text(release.sizeBytes.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
-                            }
-                        }
+        SettingsPage(title: "Updates") {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .center, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(statusTitle).font(.system(size: 20, weight: .semibold)).tracking(-0.3)
+                        Text(statusDetail).font(.callout).foregroundStyle(failed ? StudioStyle.record : StudioStyle.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 12)
+                    action
+                }
+                if case .downloading = store.updates.phase {
+                    ProgressView().progressViewStyle(.linear).tint(StudioStyle.ink)
+                }
+            }
+            .padding(22)
+            .background(StudioStyle.surface, in: .rect(cornerRadius: 14))
+            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(StudioStyle.line) }
+
+            SettingsGroup {
+                SettingsRow(title: "Automatically download updates", description: "Downloaded updates wait in Downloads until you open the installer.") {
+                    Toggle("Automatically download updates", isOn: $automaticallyDownload).toggleStyle(StudioSwitchStyle()).labelsHidden()
+                }
+                SettingsRow(title: "Installed version") {
+                    HStack(spacing: 12) {
+                        Text(store.updates.currentVersion).foregroundStyle(StudioStyle.ink2)
+                        Button("Check Now") { Task { await store.updates.check(manual: true) } }.studioButton()
+                            .disabled(store.updates.phase == .checking)
                     }
                 }
-                Surface {
-                    VStack(alignment: .leading, spacing: 18) {
-                        SettingsRow(title: "Automatically download updates") {
-                            Toggle("Automatically download updates", isOn: $automaticallyDownload).toggleStyle(.switch)
-                        }
-                        Text("Whisper Studio checks quietly in the background. Downloaded updates wait in Downloads until you choose to install them.")
-                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                if let release = store.updates.latest {
+                    SettingsRow(title: "Latest version") { Text(release.version).foregroundStyle(StudioStyle.ink2) }
+                    SettingsRow(title: "Download size") {
+                        Text(release.sizeBytes.formatted(.byteCount(style: .file))).foregroundStyle(StudioStyle.ink2)
                     }
                 }
-            }.padding(2)
+            }
         }
         .onChange(of: automaticallyDownload) { _, enabled in
             if enabled, store.updates.updateAvailable { Task { await store.updates.download() } }
         }
     }
 
+    private var failed: Bool { if case .failed = store.updates.phase { true } else { false } }
+
     @ViewBuilder private var action: some View {
         switch store.updates.phase {
         case .checking, .downloading:
             ProgressView().controlSize(.small)
         case .available:
-            Button("Download", systemImage: "arrow.down.circle") { Task { await store.updates.download() } }.studioButton(.primary)
+            Button("Download", systemImage: "arrow.down.to.line") { Task { await store.updates.download() } }.studioButton(.primary)
         case .ready:
             Button("Open Installer", systemImage: "shippingbox") { store.updates.openInstaller() }.studioButton(.primary)
         default:
-            Button("Check Now") { Task { await store.updates.check(manual: true) } }.studioButton()
+            EmptyView()
         }
     }
 
@@ -76,24 +82,6 @@ struct UpdatesView: View {
         case .ready(let url): "Saved to \(url.lastPathComponent)."
         case .failed(let message): message
         default: "Current version \(store.updates.currentVersion)"
-        }
-    }
-
-    private var statusIcon: String {
-        switch store.updates.phase {
-        case .available: "arrow.down.circle.fill"
-        case .downloading: "arrow.down.circle"
-        case .ready: "checkmark.circle.fill"
-        case .failed: "exclamationmark.triangle.fill"
-        default: "checkmark.seal"
-        }
-    }
-
-    private var statusColor: Color {
-        switch store.updates.phase {
-        case .available, .ready: StudioStyle.accent
-        case .failed: .orange
-        default: .secondary
         }
     }
 }

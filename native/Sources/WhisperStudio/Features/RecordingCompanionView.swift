@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// The floating recording island. Matches "Mac / Recording island · States" in the design file:
+/// a solid panel (not glass) so the text keeps its contrast over any app.
 struct RecordingCompanionView: View {
     @Environment(StudioStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -10,55 +12,62 @@ struct RecordingCompanionView: View {
     private var utterances: [LiveUtterance] { Array((store.recording.liveTranscript ?? []).suffix(2)) }
     private var failure: String? { store.error ?? store.recording.liveError }
     private var expanded: Bool { !utterances.isEmpty || failure != nil || !store.recording.active }
-    private var height: CGFloat { expanded ? 238 : 100 }
+    private var height: CGFloat { expanded ? 210 : 72 }
     private var latestText: String { utterances.last?.text ?? "" }
+    private var title: String {
+        if store.busy { return "Finishing…" }
+        if store.recording.active { return "Listening" }
+        return failure != nil ? "Recording failed" : "Recording captured"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 10) {
-                CompanionSpeechPulse(active: store.recording.active, speaking: speechArriving)
-                Text(store.busy ? "Finishing…" : store.recording.active ? "Listening" : "Recording captured")
-                    .font(.callout.weight(.medium))
+                if failure != nil && !store.recording.active {
+                    Image(systemName: "exclamationmark.circle").font(.system(size: 18)).foregroundStyle(StudioStyle.record).frame(width: 24, height: 26)
+                } else {
+                    CompanionSpeechPulse(active: store.recording.active, speaking: speechArriving)
+                }
+                Text(title).font(.system(size: 14, weight: .medium)).foregroundStyle(StudioStyle.ink)
                 Spacer(minLength: 4)
                 if store.recording.active {
                     Text(StudioStyle.time(store.recording.elapsed ?? 0))
-                        .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                        .font(.system(size: 12, design: .monospaced)).foregroundStyle(StudioStyle.ink2)
                 }
                 Button("Open Whisper Studio", systemImage: "arrow.up.right") { open() }
-                    .labelStyle(.iconOnly).buttonStyle(.plain)
-                    .padding(6).background(.primary.opacity(0.08), in: .circle)
-                    .frame(width: 28, height: 28).help("Open Whisper Studio")
+                    .labelStyle(.iconOnly).buttonStyle(.plain).font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(StudioStyle.ink)
+                    .frame(width: 28, height: 28).background(StudioStyle.hover, in: .circle).contentShape(.circle)
+                    .help("Open Whisper Studio")
                 if store.recording.active {
                     Button("Stop recording", systemImage: "stop.fill") { Task { await store.stopRecording() } }
-                        .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.red)
-                        .padding(6).background(.red.opacity(0.14), in: .circle)
+                        .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(StudioStyle.record)
                         .font(.system(size: 11, weight: .semibold))
-                        .frame(width: 30, height: 30)
+                        .frame(width: 30, height: 30).background(StudioStyle.recordSoft, in: .circle).contentShape(.circle)
+                        .opacity(store.busy ? 0.4 : 1)
                         .disabled(store.busy).help("Stop recording — Command–Shift–R")
                 }
             }
             if expanded {
                 if let failure {
-                    Label(failure, systemImage: "exclamationmark.circle")
-                        .font(.callout).foregroundStyle(.secondary).lineLimit(4)
+                    Text(failure)
+                        .font(.system(size: 13.5)).foregroundStyle(StudioStyle.ink2).lineLimit(4)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 } else if !store.recording.active {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("Your words, ready for what’s next.")
-                            .font(.title3.weight(.medium))
-                        Button("Open transcript", systemImage: "arrow.up.right") { open() }
-                            .buttonStyle(.plain).fontWeight(.semibold)
-                            .padding(.horizontal, 14).padding(.vertical, 9)
-                            .background(StudioStyle.accent.opacity(0.18), in: .capsule)
-                    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                    VStack(alignment: .leading, spacing: 14) {
+                        if let name = store.recording.name, !name.isEmpty {
+                            Text(name).font(.system(size: 18, weight: .semibold)).tracking(-0.2).foregroundStyle(StudioStyle.ink).lineLimit(2)
+                        }
+                        Button("Open transcript", systemImage: "arrow.up.right") { open() }.studioButton(.primary)
+                    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 } else {
                     CompanionTranscript(utterances: utterances)
                 }
             }
         }
         .padding(20).frame(width: 390, height: height, alignment: .topLeading)
-        .glassEffect(.regular, in: .rect(cornerRadius: 26))
-        .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(.primary.opacity(0.12), lineWidth: 0.5) }
+        .background(StudioStyle.surface, in: .rect(cornerRadius: 26))
+        .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(StudioStyle.line) }
         .clipShape(.rect(cornerRadius: 26))
         .preferredColorScheme(store.scheme)
         .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: expanded)

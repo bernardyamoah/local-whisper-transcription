@@ -12,9 +12,9 @@ test("website works without the studio API and offers the macOS installer", asyn
     return route.abort();
   });
   await page.goto("/website/");
-  await expect(page).toHaveTitle(/Every word, worth keeping/);
+  await expect(page).toHaveTitle(/Private transcription for your Mac/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Worth keeping",
+    "Private transcription",
   );
   await expect(
     page.getByRole("button", { name: "Animate preview" }),
@@ -43,20 +43,16 @@ test("website works without the studio API and offers the macOS installer", asyn
   expect(apiCalls).toEqual([]);
 });
 
-test("transcript preview plays automatically while visible", async ({
+test("mobile menu opens and closes after choosing a section", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/website/");
-  const preview = page.locator(".reading-sheet");
-  await preview.scrollIntoViewIfNeeded();
-  await expect(preview).toHaveClass(/is-animated/);
-  await expect(preview.locator(".reading-row").first()).toHaveClass(
-    /is-current/,
-  );
-  await expect(
-    page.getByRole("button", { name: "Animate preview" }),
-  ).toHaveCount(0);
+  await page.getByLabel("Menu").click();
+  const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
+  await expect(mobileNav).toBeVisible();
+  await mobileNav.getByRole("link", { name: "Install" }).click();
+  await expect(mobileNav).toBeHidden();
 });
 
 test("first-run setup requires a download action, recovers from failure, resumes and saves preferences", async ({

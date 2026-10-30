@@ -117,6 +117,8 @@ final class AppUpdateController {
     }
 
     private func notify(title: String, body: String) async {
+        // UNUserNotificationCenter throws for an unbundled executable, such as a `swift build` dev run.
+        guard Bundle.main.bundleIdentifier != nil else { return }
         let center = UNUserNotificationCenter.current()
         _ = try? await center.requestAuthorization(options: [.alert, .sound])
         let content = UNMutableNotificationContent()

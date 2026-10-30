@@ -2,24 +2,25 @@ import SwiftUI
 
 struct ConnectionsView: View {
     @Environment(StudioStore.self) private var store
-    @State private var selected: StudioIntegration?
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                IntegrationCard(integration: .deepgram, configured: configured(.deepgram)) { selected = .deepgram }
-                IntegrationCard(integration: .googleMeet, configured: configured(.googleMeet)) { selected = .googleMeet }
-                IntegrationCard(integration: .jev, configured: configured(.jev)) { selected = .jev }
+        @Bindable var store = store
+        SettingsPage(title: "Connections", subtitle: "Optional services. Keys stay on this Mac.") {
+            SettingsGroup(label: "Transcription") {
+                IntegrationRow(integration: .deepgram, configured: configured(.deepgram)) {}
+            }
+            SettingsGroup(label: "Meetings") {
+                IntegrationRow(integration: .googleMeet, configured: configured(.googleMeet)) {}
+                IntegrationRow(integration: .jev, configured: configured(.jev)) {}
                 if configured(.jev) {
-                    @Bindable var store = store
-                    Surface {
-                        Toggle("Smart Moments", isOn: $store.preferences.smartMoments)
+                    SettingsRow(title: "Find Smart Moments while recording") {
+                        Toggle("Smart Moments", isOn: $store.preferences.smartMoments).toggleStyle(StudioSwitchStyle()).labelsHidden()
                             .onChange(of: store.preferences.smartMoments) { Task { await store.savePreferences(store.preferences) } }
                     }
                 }
-                if let error = store.environment?.jev.error { Text(error).font(.callout).foregroundStyle(.red) }
-            }.padding(2)
-        }.sheet(item: $selected) { integration in
-            IntegrationSetup(integration: integration, configured: configured(integration), onSaved: {})
+            }
+            if let error = store.environment?.jev.error { Text(error).font(.callout).foregroundStyle(StudioStyle.record) }
+            Label("Recordings and transcripts stay on this Mac unless a connection is used for that recording.", systemImage: "lock")
+                .font(.system(size: 12.5)).foregroundStyle(StudioStyle.ink3)
         }
     }
     private func configured(_ integration: StudioIntegration) -> Bool {

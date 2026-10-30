@@ -8,7 +8,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         switch self {
         case .appearance: "circle.lefthalf.filled"
         case .preferences: "slider.horizontal.3"
-        case .connections: "point.3.connected.trianglepath.dotted"
+        case .connections: "link"
         case .destinations: "paperplane"
         case .models: "cpu"
         case .storage: "internaldrive"

@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 
 const [mark, studio] = await Promise.all([
   readFile("studio/static/mark.svg", "base64"),
-  readFile("website/media/studio-transcript-v015.webp", "base64"),
+  readFile("website/media/app-transcript.webp", "base64"),
 ]);
 
 const browser = await chromium.launch();

@@ -7,38 +7,36 @@ struct LibraryEmptyState: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            RecordingIllustration(highlighted: targeted)
-
-            VStack(spacing: 8) {
+            Image(systemName: targeted ? "arrow.down.to.line" : "waveform")
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(targeted ? StudioStyle.signalInk : StudioStyle.ink)
+                .frame(width: 56, height: 56)
+                .background(targeted ? StudioStyle.ink : StudioStyle.hover, in: .circle)
+            VStack(spacing: 10) {
                 Text(targeted ? "Drop to import" : "No recordings yet")
-                    .font(.title2.weight(.semibold))
+                    .font(.system(size: 26, weight: .semibold)).foregroundStyle(StudioStyle.ink)
                 Text("Drop an audio or video file here.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .font(.callout).foregroundStyle(StudioStyle.ink2)
             }
             HStack(spacing: 10) {
                 Button("Import recording", systemImage: "square.and.arrow.down") {
                     store.showImporter = true
-                }.studioButton(.primary)
+                }.studioButton()
                 Button("Record meeting", systemImage: "mic") {
                     if store.recording.active { store.route = .capture }
                     else { Task { await store.startRecording() } }
-                }.studioButton()
+                }.studioButton(.primary)
             }
             .controlSize(.large)
             .disabled(store.busy)
         }
-        .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
-        .background(targeted ? StudioStyle.accent.opacity(0.045) : Color.clear)
         .overlay {
-            if targeted {
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(StudioStyle.accent.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
-                    .padding(16)
-                    .allowsHitTesting(false)
-            }
+            RoundedRectangle(cornerRadius: 24)
+                .strokeBorder(targeted ? StudioStyle.ink : StudioStyle.line, lineWidth: targeted ? 2 : 1)
+                .padding(24)
+                .allowsHitTesting(false)
         }
         .animation(reduceMotion ? nil : StudioStyle.spring, value: targeted)
         .dropDestination(for: URL.self) { urls, _ in

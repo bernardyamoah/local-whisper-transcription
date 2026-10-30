@@ -12,92 +12,82 @@ struct ExportSheet: View {
     @State private var error: String?
     @State private var destination = "file"
     @State private var confirmDelivery = false
-    @State private var step = 0
     @State private var destinations: ExportDestinations?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var contentTitle: String { content == "transcript" ? "Transcript" : content == "minutes" ? "Meeting minutes" : "Action items" }
-    private var available: Bool {
-        switch destination {
+    private func isAvailable(_ value: String) -> Bool {
+        switch value {
         case "obsidian": !(destinations?.obsidianVault.isEmpty ?? true)
         case "notion": destinations?.notionConnected == true && !(destinations?.notionParentId.isEmpty ?? true)
         case "webhook": !(destinations?.webhookUrl.isEmpty ?? true)
         default: true
         }
     }
+    private var available: Bool { isAvailable(destination) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 14) {
-                DestinationIllustration(symbol: "arrow.triangle.branch").frame(width: 64, height: 68)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(step == 0 ? "What would you like to export?" : "Where should it go?").font(.title2.bold())
-                    Text(job.title).font(.callout).foregroundStyle(.secondary).lineLimit(1)
-                }
-                Spacer()
-                Text("\(step + 1) / 2").font(.caption).monospacedDigit().foregroundStyle(.secondary)
-            }.padding(24)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Export").font(.system(size: 20, weight: .semibold)).foregroundStyle(StudioStyle.ink)
+                Text(job.title).font(.callout).foregroundStyle(StudioStyle.ink2).lineLimit(1)
+            }.padding(.horizontal, 28).padding(.top, 24).padding(.bottom, 16)
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    if step == 0 {
-                        VStack(spacing: 8) {
-                            ExportChoice(title: "Transcript", subtitle: "Every word, ready to keep.", symbol: "text.alignleft", selected: content == "transcript") { content = "transcript" }
+                VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("What would you like to export?").font(.system(size: 12.5, weight: .medium)).foregroundStyle(StudioStyle.ink2)
+                        HStack(spacing: 10) {
+                            ExportChoice(title: "Transcript", subtitle: "Every word, ready to keep.", symbol: "doc.plaintext", selected: content == "transcript") { content = "transcript" }
                             ExportChoice(title: "Meeting minutes", subtitle: "Summary, decisions, and notes.", symbol: "doc.text", selected: content == "minutes") { content = "minutes"; normalizeFormat() }
                             ExportChoice(title: "Action items", subtitle: "Just the next steps.", symbol: "checklist", selected: content == "actions") { content = "actions"; normalizeFormat() }
                         }
-                        Surface {
-                            HStack {
-                                Text("File format").font(.headline)
-                                Spacer()
-                                Picker("File format", selection: $format) {
-                                    ForEach(["md", "txt", "pdf", "docx", "csv", "json", "bundle"] + (content == "transcript" ? ["srt", "vtt"] : []), id: \.self) { value in
-                                        Text(value == "bundle" ? "Transcript + media (ZIP)" : value == "md" ? "Markdown" : value.uppercased()).tag(value)
-                                    }
-                                }.labelsHidden().studioMenuControl().frame(width: 230)
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Where should it go?").font(.system(size: 12.5, weight: .medium)).foregroundStyle(StudioStyle.ink2)
+                        VStack(spacing: 0) {
+                            ExportDestinationRow(title: "Save file", subtitle: "Choose a folder on your Mac.", platform: "file", selected: destination == "file") { destination = "file" }
+                            Divider().overlay(StudioStyle.line)
+                            ExportDestinationRow(title: "Obsidian", subtitle: isAvailable("obsidian") ? "Markdown in your vault." : "Set up Obsidian in Settings, Destinations.", platform: "obsidian", selected: destination == "obsidian", available: isAvailable("obsidian")) { destination = "obsidian" }
+                            Divider().overlay(StudioStyle.line)
+                            ExportDestinationRow(title: "Notion", subtitle: isAvailable("notion") ? "Send to your connected page." : "Set up Notion in Settings, Destinations.", platform: "notion", selected: destination == "notion", available: isAvailable("notion")) { destination = "notion" }
+                            Divider().overlay(StudioStyle.line)
+                            ExportDestinationRow(title: "Webhook", subtitle: isAvailable("webhook") ? "Send to your workflow." : "Set up Webhook in Settings, Destinations.", platform: "webhook", selected: destination == "webhook", available: isAvailable("webhook")) { destination = "webhook" }
+                        }
+                        .background(StudioStyle.surface, in: .rect(cornerRadius: 12))
+                        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(StudioStyle.line) }
+                    }
+                    if destination == "file" {
+                        HStack(spacing: 10) {
+                            Text("File format").font(.callout).foregroundStyle(StudioStyle.ink2)
+                            Picker("File format", selection: $format) {
+                                ForEach(["md", "txt", "pdf", "docx", "csv", "json", "bundle"] + (content == "transcript" ? ["srt", "vtt"] : []), id: \.self) { value in
+                                    Text(value == "bundle" ? "Transcript + media (ZIP)" : value == "md" ? "Markdown" : value.uppercased()).tag(value)
+                                }
+                            }.labelsHidden().studioMenuControl().fixedSize()
+                            Spacer()
+                            if !["srt", "vtt"].contains(format) {
+                                Toggle("Include timestamps", isOn: $timestamps).toggleStyle(.checkbox)
                             }
                         }
-                    } else {
-                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                            ExportChoice(title: "Save file", subtitle: "Choose a folder on your Mac.", symbol: "folder", platform: "file", selected: destination == "file") { destination = "file" }
-                            ExportChoice(title: "Obsidian", subtitle: "Markdown in your vault.", symbol: "", platform: "obsidian", selected: destination == "obsidian") { destination = "obsidian" }
-                            ExportChoice(title: "Notion", subtitle: "Send to your connected page.", symbol: "", platform: "notion", selected: destination == "notion") { destination = "notion" }
-                            ExportChoice(title: "Webhook", subtitle: "Send to your workflow.", symbol: "", platform: "webhook", selected: destination == "webhook") { destination = "webhook" }
-                        }
-                        Surface {
-                            VStack(alignment: .leading, spacing: 14) {
-                                Label(contentTitle, systemImage: "doc.text").font(.headline)
-                                Text(destination == "file" ? (format == "bundle" ? "ZIP archive with transcript and media" : "\(format.uppercased()) file") : destination == "obsidian" ? "Markdown sent to Obsidian" : "Send to \(destination.capitalized)")
-                                    .font(.callout).foregroundStyle(.secondary)
-                                if destination == "file" && !["srt", "vtt"].contains(format) {
-                                    Toggle("Include timestamps", isOn: $timestamps)
-                                }
-                                if !available {
-                                    Text("Set up \(destination.capitalized) in Settings / Destinations.").font(.callout).foregroundStyle(.secondary)
-                                }
-                            }.frame(maxWidth: .infinity, alignment: .leading)
-                        }
                     }
-                    if let error { Text(error).font(.callout).foregroundStyle(.red) }
-                }.padding(.horizontal, 24).padding(.bottom, 20)
-            }.frame(height: 390)
-            Divider().opacity(0.25)
-            StudioGlassGroup(spacing: 12) {
-                HStack(spacing: 12) {
-                    Button("Cancel", role: .cancel) { dismiss() }.studioButton(.ghost).keyboardShortcut(.cancelAction).disabled(busy)
-                    Spacer()
-                    if busy { ProgressView().controlSize(.small) }
-                    if step == 1 { Button("Back") { changeStep(0) }.studioButton(.ghost).disabled(busy) }
-                    Button(step == 0 ? "Continue" : destination == "file" ? "Save file…" : "Send to \(destination.capitalized)") {
-                        if step == 0 { changeStep(1) }
-                        else if destination == "file" { Task { await save() } }
-                        else { confirmDelivery = true }
-                    }.studioButton(.primary).keyboardShortcut(.defaultAction)
-                        .disabled(busy || (step == 1 && !available))
-                }
-            }.padding(24)
+                    if let error { Text(error).font(.callout).foregroundStyle(StudioStyle.record) }
+                }.padding(.horizontal, 28).padding(.bottom, 22)
+            }.frame(height: 430)
+            HStack(spacing: 10) {
+                Spacer()
+                if busy { ProgressView().controlSize(.small) }
+                Button("Cancel", role: .cancel) { dismiss() }.studioButton().keyboardShortcut(.cancelAction).disabled(busy)
+                Button(destination == "file" ? "Save file…" : "Send to \(destination.capitalized)", systemImage: destination == "file" ? "square.and.arrow.down" : "paperplane") {
+                    if destination == "file" { Task { await save() } }
+                    else { confirmDelivery = true }
+                }.studioButton(.primary).keyboardShortcut(.defaultAction)
+                    .disabled(busy || !available)
+            }
+            .padding(.horizontal, 28).padding(.vertical, 16)
+            .background(StudioStyle.sidebar)
+            .overlay(alignment: .top) { Rectangle().fill(StudioStyle.line).frame(height: 1) }
         }
         .frame(width: 640)
-        .background { WorkspaceBackground() }
+        .background { StudioStyle.paper.ignoresSafeArea() }
         .interactiveDismissDisabled(busy)
         .task {
             guard let api = store.api else { return }
@@ -107,9 +97,6 @@ struct ExportSheet: View {
         .confirmationDialog("Send \(contentTitle.lowercased()) to \(destination.capitalized)?", isPresented: $confirmDelivery) {
             Button("Send") { Task { await deliver() } }
         }
-    }
-    private func changeStep(_ value: Int) {
-        withAnimation(reduceMotion ? nil : StudioStyle.spring) { step = value }
     }
     private func normalizeFormat() { if ["srt", "vtt"].contains(format) { format = "md" } }
     func save() async {

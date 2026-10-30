@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Whisper Studio — Every word, worth keeping.</title>
+    <title>Whisper Studio — Private transcription for your Mac</title>
     <meta
       name="description"
-      content="A quieter way to transcribe. Turn audio and video into editable words, privately on your Mac."
+      content="Record meetings or import audio and video. Transcribed on your Mac, nothing uploaded unless you choose to."
     />
-    <meta name="theme-color" content="#fafbf8" />
+    <meta name="theme-color" content="#141416" />
     <meta
       property="og:title"
-      content="Whisper Studio — Every word, worth keeping."
+      content="Whisper Studio — Private transcription for your Mac"
     />
     <meta
       property="og:description"
@@ -34,205 +34,298 @@
       content="https://transcribe.bernardyamoah.com/media/og-whisper-studio.png"
     />
     <link rel="canonical" href="https://transcribe.bernardyamoah.com/" />
-    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="icon" href="./media/mark.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="./fonts/instrument-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./site.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header wrap">
-      <a class="wordmark" href="#" aria-label="Whisper Studio home"
-        ><img src="./mark.svg" alt="" width="30" height="30" />whisper<span
-          >Studio</span
-        ></a
-      >
-      <nav aria-label="Main navigation">
-        <a href="#studio">The studio</a><a href="#demo">Demo</a
-        ><a href="#install">Install</a><a href="#privacy">Privacy</a>
-      </nav>
-      <a class="button small" href="/download/Whisper-Studio.dmg" download
-        >Download for Mac
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-          <use href="./icons.svg#arrow" /></svg
-      ></a>
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="wordmark" href="#" aria-label="Whisper Studio home">
+          <img src="./media/mark.svg" alt="" width="26" height="26" />Whisper
+          Studio
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#features">Features</a><a href="#install">Install</a
+          ><a href="#privacy">Privacy</a><a href="#questions">FAQ</a>
+        </nav>
+        <a
+          class="button primary small nav-cta"
+          href="/download/Whisper-Studio.dmg"
+          download
+        >
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <use href="./icons.svg#apple" /></svg
+          >Download
+        </a>
+        <details class="menu">
+          <summary aria-label="Menu">
+            <svg class="icon open" aria-hidden="true" viewBox="0 0 24 24">
+              <use href="./icons.svg#menu" />
+            </svg>
+            <svg class="icon shut" aria-hidden="true" viewBox="0 0 24 24">
+              <use href="./icons.svg#close" />
+            </svg>
+          </summary>
+          <div class="menu-panel">
+            <nav aria-label="Mobile navigation">
+              <a href="#features">Features</a><a href="#install">Install</a
+              ><a href="#privacy">Privacy</a><a href="#questions">FAQ</a>
+            </nav>
+            <a
+              class="button primary wide"
+              href="/download/Whisper-Studio.dmg"
+              download
+            >
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <use href="./icons.svg#apple" /></svg
+              >Download for Mac
+            </a>
+            <p class="compat">Version 0.5.21 for macOS 15 and Apple silicon</p>
+          </div>
+        </details>
+      </div>
     </header>
+
     <main id="main">
-      <section class="hero wrap">
-        <div class="hero-landscape" aria-hidden="true"></div>
-        <div class="hero-copy">
-          <h1 class="reveal">Every word.<br /><span>Worth keeping.</span></h1>
-          <p class="intro reveal">
-            Turn your recordings into words you can work with.<br />
-            Native on your Mac. Local or cloud. Your choice.
+      <section class="hero">
+        <div class="wrap hero-copy">
+          <h1>Private transcription <br />for your Mac.</h1>
+          <p class="lede">
+            Record meetings or import audio and video. Transcribed on your Mac,
+            nothing uploaded unless you choose to.
           </p>
-          <div class="hero-actions reveal">
+          <div class="actions">
             <a
               class="button primary"
               href="/download/Whisper-Studio.dmg"
               download
-              ><svg
-                class="icon"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
+            >
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                 <use href="./icons.svg#apple" /></svg
-              >Download for Mac</a
-            >
+              >Download for Mac
+            </a>
+            <a class="button secondary" href="#demo">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <use href="./icons.svg#play" /></svg
+              >Watch demo
+            </a>
           </div>
-          <p class="compatibility reveal">
-            Version 0.5.21 <span aria-hidden="true">/</span> macOS 15+ · Apple
-            silicon
-          </p>
+          <p class="compat">Version 0.5.21 for macOS 15 and Apple silicon</p>
         </div>
-        <div class="showcase reveal" id="studio">
-          <div class="showcase-glow" aria-hidden="true"></div>
-          <div class="app-window">
-            <img
-              class="studio-screenshot"
-              src="./media/studio-native-v0517.webp"
-              width="2016"
-              height="1236"
-              alt="Whisper Studio meeting notes and transcript editor with speakers, bookmarks, and synced playback"
-              fetchpriority="high"
-            />
-          </div>
-        </div>
-        <div class="essentials reveal">
-          <span
-            ><svg
-              class="icon"
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-            >
-              <use href="./icons.svg#shield" /></svg
-            >Local by design</span
-          ><span
-            ><svg
-              class="icon"
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-            >
-              <use href="./icons.svg#audio" /></svg
-            >Audio &amp; video</span
-          ><span
-            ><svg
-              class="icon"
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-            >
-              <use href="./icons.svg#file" /></svg
-            >Ready to export</span
-          >
+        <div class="wrap stage">
+          <img
+            class="shot"
+            src="./media/app-transcript.webp"
+            width="2400"
+            height="1501"
+            alt="Whisper Studio showing a meeting transcript with speakers, timestamps, moments and a floating player"
+            fetchpriority="high"
+          />
         </div>
       </section>
+
+      <section class="proof" aria-label="At a glance">
+        <div class="wrap proof-grid">
+          <div><strong>0 bytes</strong><span>uploaded by default</span></div>
+          <div>
+            <strong>3 models</strong><span>Quick, Balanced, and Precise</span>
+          </div>
+          <div><strong>99</strong><span>languages, auto-detected</span></div>
+          <div>
+            <strong>9 formats</strong
+            ><span>TXT, SRT, VTT, Markdown, PDF, DOCX and more</span>
+          </div>
+        </div>
+      </section>
+
       <section
-        class="reading-preview wrap section"
-        aria-labelledby="reading-title"
+        class="section wrap"
+        id="features"
+        aria-labelledby="record-title"
       >
-        <div class="reading-copy reveal">
-          <h2 id="reading-title">
-            Start with<br /><span>your own voice.</span>
-          </h2>
-          <p>
-            Speak a thought. Watch it take shape.<br />A live welcome, with
-            optional voice and a cinematic score.
-          </p>
+        <div class="heading">
+          <h2 id="record-title">Record meetings</h2>
+          <p>Your microphone and the call audio, transcribed live.</p>
         </div>
-        <div class="reading-sheet reveal">
-          <div class="reading-toolbar">
-            <span>A glimpse of your welcome</span>
-          </div>
-          <div class="reading-row" data-reading-row="0">
-            <span>00:00</span>
-            <p>Every voice has a story.</p>
-          </div>
-          <div class="reading-row" data-reading-row="1">
-            <span>00:01</span>
-            <p>Make it something worth keeping.</p>
-          </div>
-          <div class="reading-track" aria-hidden="true"><i></i></div>
-        </div>
-      </section>
-      <section class="workflow wrap section" id="workflow">
-        <div class="section-heading reveal">
-          <h2>Less busywork.<br /><span>More room to think.</span></h2>
-          <p>
-            From the first listen to the final draft.<br />Everything in one
-            quiet workspace.
-          </p>
-        </div>
-        <div class="feature-grid">
-          <article class="feature import-feature reveal">
-            <div class="feature-art" aria-hidden="true">
-              <img
-                class="feature-illustration"
-                src="./media/feature-import.webp"
-                alt=""
-                width="900"
-                height="600"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="feature-copy">
-              <h3>Drop it. Transcribe it.</h3>
-              <p>
-                Voice notes, interviews, lectures. Just bring your recording.
-              </p>
-            </div>
-          </article>
-          <article class="feature edit-feature reveal">
-            <div class="feature-art" aria-hidden="true">
-              <img
-                class="feature-illustration"
-                src="./media/feature-edit.webp"
-                alt=""
-                width="900"
-                height="600"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="feature-copy">
-              <h3>Find your words.</h3>
-              <p>Listen, search, and edit. Every moment has its place.</p>
-            </div>
-          </article>
-          <article class="feature export-feature reveal">
-            <div class="feature-art" aria-hidden="true">
-              <img
-                class="feature-illustration"
-                src="./media/feature-export.webp"
-                alt=""
-                width="900"
-                height="600"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="feature-copy">
-              <h3>Take it from here.</h3>
-              <p>
-                Markdown, PDF, DOCX, subtitles, and more. Send notes to Notion
-                or Obsidian.
-              </p>
-            </div>
-          </article>
+        <div class="record-grid">
+          <img
+            class="shot framed"
+            src="./media/app-live.webp"
+            width="1800"
+            height="1126"
+            alt="A live recording with the transcript growing line by line and bookmark buttons in a floating dock"
+            decoding="async"
+          />
+          <ul class="points">
+            <li>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <use href="./icons.svg#mic" />
+              </svg>
+              <div>
+                <h3>Mic and system audio</h3>
+                <p>Zoom, Meet, Teams, or a podcast. No bots join your call.</p>
+              </div>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <use href="./icons.svg#bookmark" />
+              </svg>
+              <div>
+                <h3>One-click moments</h3>
+                <p>
+                  Mark a decision while it's said. It's waiting in the notes
+                  later.
+                </p>
+              </div>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <use href="./icons.svg#window" />
+              </svg>
+              <div>
+                <h3>Stays out of the way</h3>
+                <p>
+                  Switch apps; a small recording panel keeps the latest line in
+                  view.
+                </p>
+              </div>
+            </li>
+          </ul>
         </div>
       </section>
-      <section class="demo-guide wrap section" id="demo">
-        <div class="section-heading reveal">
-          <h2>From recording<br /><span>to useful words.</span></h2>
+
+      <section class="section wrap" aria-labelledby="edit-title">
+        <div class="heading">
+          <h2 id="edit-title">Edit and search</h2>
           <p>
-            A simple path through Whisper Studio.<br />Your first transcript
-            only takes a few steps.
+            Click any line to hear it. Edits save automatically; the original is
+            kept.
           </p>
         </div>
-        <div class="demo-video reveal">
+        <div class="cards">
+          <article class="card reveal">
+            <h3>Search</h3>
+            <p>
+              Search every transcript you've ever made: titles, speakers, and
+              words.
+            </p>
+            <div class="mock">
+              <div class="mock-search">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <use href="./icons.svg#search" /></svg
+                >flag on friday
+              </div>
+              <div class="mock-row">
+                <span>Product review — onboarding</span><time>13:02</time>
+              </div>
+              <div class="mock-row">
+                <span>Weekly sync — design &amp; eng</span><time>07:45</time>
+              </div>
+            </div>
+          </article>
+          <article class="card reveal">
+            <h3>Meeting notes</h3>
+            <p>
+              Decisions, action items, and questions, with timestamps you can
+              click.
+            </p>
+            <div class="mock">
+              <div class="mock-row">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <use href="./icons.svg#check" /></svg
+                ><span>Cut onboarding to three steps</span>
+              </div>
+              <div class="mock-row">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <use href="./icons.svg#bookmark" /></svg
+                ><span>Kofi ships behind a flag on Friday</span>
+              </div>
+              <div class="mock-row">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <use href="./icons.svg#bookmark" /></svg
+                ><span>Ama runs a 10-person voice test</span>
+              </div>
+            </div>
+          </article>
+          <article class="card reveal">
+            <h3>Export</h3>
+            <p>
+              Markdown to Obsidian, pages to Notion, subtitles to your editor.
+            </p>
+            <ul class="chips" aria-label="Export formats and destinations">
+              <li>SRT</li>
+              <li>VTT</li>
+              <li>Markdown</li>
+              <li>PDF</li>
+              <li>DOCX</li>
+              <li>Notion</li>
+              <li>Obsidian</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+        <div class="wrap">
+          <div class="heading">
+            <h2 id="privacy-title">Private by default</h2>
+            <p>
+              Whisper runs locally with MLX. No account and no upload. Deepgram
+              is used only for files where you choose it.
+            </p>
+          </div>
+          <dl class="ledger">
+            <div>
+              <dt>Your audio and video</dt>
+              <dd>
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <use href="./icons.svg#lock" /></svg
+                >Stays on this Mac
+              </dd>
+            </div>
+            <div>
+              <dt>Transcripts and edits</dt>
+              <dd>
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <use href="./icons.svg#lock" /></svg
+                >Local SQLite library
+              </dd>
+            </div>
+            <div>
+              <dt>Speech model</dt>
+              <dd>
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <use href="./icons.svg#lock" /></svg
+                >Downloaded once, runs offline
+              </dd>
+            </div>
+            <div>
+              <dt>Cloud transcription</dt>
+              <dd>
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <use href="./icons.svg#cloud" /></svg
+                >Only when you pick Deepgram
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="section wrap" id="demo" aria-labelledby="demo-title">
+        <div class="heading">
+          <h2 id="demo-title">Watch the demo</h2>
+          <p>From a live meeting to a finished transcript.</p>
+        </div>
+        <div class="video">
           <video
             controls
             playsinline
@@ -244,294 +337,145 @@
             Your browser does not support embedded video.
           </video>
         </div>
-        <ol class="guide-steps demo-steps">
-          <li class="reveal">
-            <span class="step-number">01</span>
-            <div>
-              <h3>Add or record</h3>
-              <p>
-                Drop in audio or video. Record a meeting with a floating control
-                that stays close.
-              </p>
-            </div>
-          </li>
-          <li class="reveal">
-            <span class="step-number">02</span>
-            <div>
-              <h3>Make it yours</h3>
-              <p>
-                Choose an on-device model or connect Deepgram. Try your voice
-                during setup.
-              </p>
-            </div>
-          </li>
-          <li class="reveal">
-            <span class="step-number">03</span>
-            <div>
-              <h3>Follow along</h3>
-              <p>
-                Read the live transcript while recording and scroll back without
-                losing your place.
-              </p>
-            </div>
-          </li>
-          <li class="reveal">
-            <span class="step-number">04</span>
-            <div>
-              <h3>Polish and export</h3>
-              <p>
-                Find a moment, save a bookmark, then export the transcript,
-                meeting notes, or action items.
-              </p>
-            </div>
-          </li>
-        </ol>
       </section>
-      <section class="insights wrap section" id="insights" aria-labelledby="insights-title">
-        <div class="section-heading reveal">
-          <h2 id="insights-title">The meeting is over.<br /><span>The thinking keeps going.</span></h2>
+
+      <section
+        class="section wrap"
+        id="install"
+        aria-labelledby="install-title"
+      >
+        <div class="heading">
+          <h2 id="install-title">Install</h2>
           <p>
-            Revisit any finished transcript.<br />Find the moments worth keeping in one pass.
+            This preview isn't notarized by Apple yet, so macOS asks for one
+            extra approval the first time you open it.
           </p>
         </div>
-        <div class="insights-layout">
-          <div class="insights-copy reveal">
-            <div class="insight-line"><span class="insight-dot"></span><span>Post-recording intelligence</span></div>
-            <h3>When the live pass misses a moment, run it again.</h3>
+        <ol class="steps">
+          <li>
+            <span class="num">1</span>
+            <h3>Download the DMG</h3>
+            <p>Use the download on this page, then open the file.</p>
+          </li>
+          <li>
+            <span class="num">2</span>
+            <h3>Move it to Applications</h3>
+            <p>Drag Whisper Studio into the Applications folder.</p>
+          </li>
+          <li>
+            <span class="num">3</span>
+            <h3>Open it once</h3>
             <p>
-              Rescan a completed recording for decisions, action items, questions, and key points. Your manual bookmarks stay exactly where you left them.
+              Open it from Applications. If macOS blocks it, close the warning.
             </p>
-            <a class="button secondary" href="#install">See how it works <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><use href="./icons.svg#arrow" /></svg></a>
-          </div>
-          <div class="analysis-card reveal" aria-label="Meeting insights interface preview">
-            <div class="analysis-topbar"><span>Product review · 42 min</span><span class="analysis-state">Transcript ready</span></div>
-            <div class="analysis-body">
-              <div class="analysis-action">
-                <div class="analysis-icon analysis-icon-blue">↻</div>
-                <div><strong>Rescan Smart Moments</strong><small>Look again with JEV</small></div>
-                <span class="analysis-arrow">→</span>
-              </div>
-              <div class="analysis-action analysis-action-highlight">
-                <div class="analysis-icon analysis-icon-green">✦</div>
-                <div><strong>Generate highlights &amp; summary</strong><small>Selected transcript excerpts with timestamps</small></div>
-                <span class="analysis-arrow">→</span>
-              </div>
-              <div class="analysis-summary">
-                <span class="summary-label">KEY EXCERPTS</span>
-                <p>“We’ll ship the new flow Friday.”</p>
-                <p>“Bernard will send the proposal.”</p>
-                <div class="summary-meta"><span>00:18</span><span>02:41</span><span>Decision · Action</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="install-guide wrap section" id="install">
-        <div class="install-heading reveal">
-          <h2>Set up your studio.</h2>
-          <p>
-            This preview is not Apple-notarized yet, so macOS needs one extra
-            approval on first launch.
-          </p>
-        </div>
-        <ol class="guide-steps install-steps">
-          <li class="reveal">
-            <span class="step-number">01</span>
-            <div>
-              <h3>Download the DMG</h3>
-              <p>Use the official download on this page, then open the file.</p>
-            </div>
           </li>
-          <li class="reveal">
-            <span class="step-number">02</span>
-            <div>
-              <h3>Move it to Applications</h3>
-              <p>Drag Whisper Studio into the Applications folder.</p>
-            </div>
-          </li>
-          <li class="reveal">
-            <span class="step-number">03</span>
-            <div>
-              <h3>Try to open it once</h3>
-              <p>
-                Open Whisper Studio from Applications. If macOS blocks it, close
-                the warning.
-              </p>
-            </div>
-          </li>
-          <li class="reveal">
-            <span class="step-number">04</span>
-            <div>
-              <h3>Choose Open Anyway</h3>
-              <p>
-                Go to System Settings → Privacy &amp; Security, scroll to
-                Security, then choose Open Anyway and confirm.
-              </p>
-            </div>
+          <li>
+            <span class="num">4</span>
+            <h3>Choose Open Anyway</h3>
+            <p>
+              System Settings, Privacy &amp; Security, then Open Anyway under
+              Security.
+            </p>
           </li>
         </ol>
-        <div class="install-footer reveal">
+        <div class="install-note">
           <p>
-            Allow about 1 GB for the app and its first local model. Meeting
-            recording also asks for Microphone permission when you use it.
+            Allow about 1 GB for the app and its first model. Recording a
+            meeting asks for microphone permission when you first use it.
           </p>
-          <a class="button primary" href="/download/Whisper-Studio.dmg" download
-            ><svg
-              class="icon"
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-            >
-              <use href="./icons.svg#apple" /></svg
-            >Download for Mac</a
+          <a
+            class="button primary"
+            href="/download/Whisper-Studio.dmg"
+            download
           >
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <use href="./icons.svg#apple" /></svg
+            >Download for Mac
+          </a>
         </div>
       </section>
-      <section class="privacy wrap section" id="privacy">
-        <div class="privacy-art reveal" aria-hidden="true">
-          <img
-            class="privacy-illustration"
-            src="./media/privacy-local.webp"
-            width="1200"
-            height="800"
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
+
+      <section
+        class="section wrap faq"
+        id="questions"
+        aria-labelledby="faq-title"
+      >
+        <div class="heading">
+          <h2 id="faq-title">FAQ</h2>
         </div>
-        <div class="privacy-copy reveal">
-          <h2>Your recordings.<br /><span>Your business.</span></h2>
-          <p>
-            Local by default. Your audio stays on your Mac.<br />Use Deepgram
-            only when you choose cloud transcription.
-          </p>
-          <div class="privacy-note">
-            <svg
-              class="icon"
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-            >
-              <use href="./icons.svg#check" />
-            </svg>
-            Offline or cloud. You decide.
-          </div>
-        </div>
-      </section>
-      <section class="faq wrap section" id="questions">
-        <h2 class="reveal">A few things<br /><span>worth knowing.</span></h2>
-        <div class="faq-list reveal">
-          <details>
-            <summary>
-              Does it work offline?
-              <svg
-                class="icon"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <use href="./icons.svg#plus" />
-              </svg>
-            </summary>
-            <p>
+        <dl class="qa">
+          <div>
+            <dt>Does it work offline?</dt>
+            <dd>
               Yes. Download a transcription model during setup, then transcribe,
               edit, and export without an internet connection.
-            </p>
-          </details>
-          <details>
-            <summary>
-              Which Macs are supported?
-              <svg
-                class="icon"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <use href="./icons.svg#plus" />
-              </svg>
-            </summary>
-            <p>
-              Version 0.5.21 requires macOS 15 or later and an Apple silicon Mac
+            </dd>
+          </div>
+          <div>
+            <dt>Which Macs are supported?</dt>
+            <dd>
+              Version 0.5.21 needs macOS 15 or later and an Apple silicon Mac
               (M1 or newer).
-            </p>
-          </details>
-          <details>
-            <summary>
-              What can I transcribe?
-              <svg
-                class="icon"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <use href="./icons.svg#plus" />
-              </svg>
-            </summary>
-            <p>
+            </dd>
+          </div>
+          <div>
+            <dt>What can I transcribe?</dt>
+            <dd>
               Audio and video files, including MP3, M4A, WAV, MP4, and voice
-              notes. Language can be detected automatically.
-            </p>
-          </details>
-          <details>
-            <summary>
-              Where do my files go?
-              <svg
-                class="icon"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <use href="./icons.svg#plus" />
-              </svg>
-            </summary>
-            <p>
-              Recordings and transcripts are saved locally on your Mac. You can
-              manage them in your library and export documents, subtitles, or a
-              transcript-and-media bundle. Connected cloud services are
-              optional.
-            </p>
-          </details>
-          <details>
-            <summary>
-              How do I install it?
-              <svg
-                class="icon"
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <use href="./icons.svg#plus" />
-              </svg>
-            </summary>
-            <p>
+              notes. The language can be detected automatically.
+            </dd>
+          </div>
+          <div>
+            <dt>Where do my files go?</dt>
+            <dd>
+              Recordings and transcripts are saved on your Mac. Export
+              documents, subtitles, or a transcript and media bundle. Cloud
+              services are optional.
+            </dd>
+          </div>
+          <div>
+            <dt>How do I install it?</dt>
+            <dd>
               Open the DMG and drag Whisper Studio into Applications. If macOS
               blocks the first launch, follow the
-              <a href="#install">beta installation guide</a> above.
-            </p>
-          </details>
+              <a href="#install">install steps</a>.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="closing" aria-labelledby="closing-title">
+        <div class="wrap">
+          <h2 id="closing-title">Download Whisper Studio</h2>
+          <a
+            class="button primary"
+            href="/download/Whisper-Studio.dmg"
+            download
+          >
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <use href="./icons.svg#apple" /></svg
+            >Download for Mac
+          </a>
+          <p class="compat">Version 0.5.21 for macOS 15 and Apple silicon</p>
         </div>
       </section>
-      <section class="closing section reveal">
-        <div class="closing-light" aria-hidden="true"></div>
-        <img class="app-icon" src="./mark.svg" alt="" width="72" height="72" />
-        <h2>A little more clarity.<br /><span>A little more you.</span></h2>
-        <a class="button primary" href="/download/Whisper-Studio.dmg" download
-          ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-            <use href="./icons.svg#apple" /></svg
-          >Download for Mac</a
-        >
-        <p class="compatibility">Version 0.5.21 · macOS 15+ · Apple silicon</p>
-      </section>
     </main>
-    <footer class="wrap">
-      <a class="wordmark" href="#" aria-label="Whisper Studio home"
-        ><img src="./mark.svg" alt="" width="24" height="24" />whisper</a
-      ><span>A personal studio for your Mac.</span
-      ><a href="#privacy"
-        >Privacy
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-          <use href="./icons.svg#arrow" /></svg
-      ></a>
+
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <a class="wordmark" href="#" aria-label="Whisper Studio home">
+          <img src="./media/mark.svg" alt="" width="22" height="22" />Whisper
+          Studio
+        </a>
+        <span class="tagline">A personal studio for your Mac.</span>
+        <nav aria-label="Footer">
+          <a href="#install">Install</a><a href="#privacy">Privacy</a
+          ><a
+            href="https://github.com/bernardyamoah/local-whisper-transcription"
+            >GitHub</a
+          >
+        </nav>
+      </div>
     </footer>
     <!-- Cloudflare Web Analytics -->
     <script

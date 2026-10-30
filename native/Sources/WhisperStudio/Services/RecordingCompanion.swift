@@ -42,7 +42,7 @@ final class RecordingCompanion {
             window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
             window.isOpaque = false
             window.backgroundColor = .clear
-            window.hasShadow = false
+            window.hasShadow = true
             window.isMovableByWindowBackground = true
             window.hidesOnDeactivate = false
             window.contentView = NSHostingView(rootView: RecordingCompanionView(open: { [weak self] in self?.open() }, resize: { [weak self] height in self?.resize(height) })
@@ -53,6 +53,8 @@ final class RecordingCompanion {
             }
             panel = window
         }
+        // Resolve the app's dynamic colors with the chosen theme, not whatever the desktop uses.
+        panel?.appearance = switch store.scheme { case .dark: NSAppearance(named: .darkAqua); case .light: NSAppearance(named: .aqua); default: nil }
         panel?.orderFrontRegardless()
         mainWindow?.miniaturize(nil)
     }

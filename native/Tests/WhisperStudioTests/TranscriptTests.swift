@@ -27,7 +27,8 @@ struct TranscriptTests {
     @Test func timeHandlesInvalidAndLongMedia() {
         #expect(StudioStyle.time(.nan) == "00:00")
         #expect(StudioStyle.time(-5) == "00:00")
-        #expect(StudioStyle.time(3661) == "61:01")
+        #expect(StudioStyle.time(3661) == "1:01:01")
+        #expect(StudioStyle.time(3599) == "59:59")
     }
     @Test @MainActor func preferencesRoundTripUsesExistingDatabaseContract() throws {
         var preferences = Preferences()

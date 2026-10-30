@@ -17,46 +17,8 @@ if ("IntersectionObserver" in window && !reducedMotion.matches) {
   });
 }
 
-const preview = document.querySelector(".reading-sheet");
-const previewRows = [...document.querySelectorAll("[data-reading-row]")];
-let previewTimer;
-let previewStep = 0;
-let previewInView = false;
-
-function renderPreview() {
-  previewRows.forEach((row, index) =>
-    row.classList.toggle("is-current", index === previewStep),
-  );
-}
-
-function stopPreview() {
-  clearInterval(previewTimer);
-  previewTimer = undefined;
-  preview.classList.remove("is-animated");
-}
-
-function startPreview() {
-  stopPreview();
-  previewStep = 0;
-  renderPreview();
-  if (reducedMotion.matches || document.hidden || !previewInView) return;
-  preview.classList.add("is-animated");
-  previewTimer = setInterval(() => {
-    previewStep = (previewStep + 1) % previewRows.length;
-    renderPreview();
-  }, 3000);
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stopPreview();
-  else startPreview();
+// Close the mobile menu after choosing a section.
+const menu = document.querySelector(".menu");
+menu?.addEventListener("click", (event) => {
+  if (event.target.closest("a")) menu.open = false;
 });
-reducedMotion.addEventListener("change", startPreview);
-new IntersectionObserver(
-  ([entry]) => {
-    previewInView = entry.isIntersecting;
-    if (previewInView) startPreview();
-    else stopPreview();
-  },
-  { threshold: 0.35 },
-).observe(preview);

@@ -14,10 +14,10 @@ struct CompanionSpeechPulse: View {
                         Capsule().frame(width: 2, height: speaking ? CGFloat([8, 16, 22, 13, 7][index]) : 4)
                     }
                 }
-                .foregroundStyle(.primary.opacity(0.75))
+                .foregroundStyle(StudioStyle.ink2)
                 .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.85), value: speaking)
             } else {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(StudioStyle.accent)
+                Image(systemName: "checkmark.circle").font(.system(size: 18)).foregroundStyle(StudioStyle.ink)
             }
         }.frame(width: 24, height: 26).accessibilityHidden(true)
     }

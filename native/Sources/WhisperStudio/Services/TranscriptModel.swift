@@ -7,7 +7,6 @@ final class TranscriptModel {
     var matchIndex = 0
     var matches: [Int] = []
     var followPlayback = true
-    var inspector = true
     var requestingAnalysis = false
 
     func analyze(summary: Bool, api: StudioAPI) async {
@@ -96,10 +95,10 @@ final class TranscriptModel {
             self.job = try await api.request("jobs/\(job.id)")
         } catch { self.error = error.localizedDescription }
     }
-    func addBookmark(_ kind: String, api: StudioAPI) async {
+    func addBookmark(_ kind: String, at time: Double? = nil, api: StudioAPI) async {
         guard let job else { return }
         do {
-            try await api.mutate("jobs/\(job.id)/bookmarks", body: ["at": playback.time, "kind": kind])
+            try await api.mutate("jobs/\(job.id)/bookmarks", body: ["at": time ?? playback.time, "kind": kind])
             self.job = try await api.request("jobs/\(job.id)")
         } catch { self.error = error.localizedDescription }
     }

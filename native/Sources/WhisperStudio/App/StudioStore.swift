@@ -39,6 +39,15 @@ final class StudioStore {
             showOnboarding = !preferences.onboardingCompleted
             try await refreshLibrary()
             companion.connect(self)
+            // Development aid: open a screen directly when previewing a redesign.
+            // STUDIO_OPEN_ROUTE accepts capture, library, settings or job:<id>.
+            switch ProcessInfo.processInfo.environment["STUDIO_OPEN_ROUTE"] ?? "" {
+            case "capture": route = .capture
+            case "library": route = .library
+            case "settings": route = .settings
+            case let value where value.hasPrefix("job:"): route = .job(String(value.dropFirst(4)))
+            default: break
+            }
             loading = false
             Task { await updates.check() }
         } catch { self.error = error.localizedDescription; loading = false; api = nil; engine.stop() }

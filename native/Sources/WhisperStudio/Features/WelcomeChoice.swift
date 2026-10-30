@@ -3,23 +3,29 @@ import SwiftUI
 struct WelcomeChoice: View {
     let title: String
     let subtitle: String
+    let detail: String
     let icon: String
     let selected: Bool
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Image(systemName: icon).font(.title2)
+                    Image(systemName: icon).font(.system(size: 18, weight: .medium)).foregroundStyle(StudioStyle.ink)
+                        .frame(width: 44, height: 44).background(StudioStyle.hover, in: .rect(cornerRadius: 12))
                     Spacer()
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle").foregroundStyle(selected ? Color.accentColor : .secondary)
+                    Circle().strokeBorder(selected ? StudioStyle.ink : StudioStyle.ink3, lineWidth: selected ? 6 : 1.5).frame(width: 20, height: 20)
                 }
-                Text(title).font(.headline)
-                if !subtitle.isEmpty { Text(subtitle).font(.callout).foregroundStyle(.secondary) }
-            }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22))
-                .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(selected ? Color.accentColor.opacity(0.7) : .primary.opacity(0.08)) }
-                .contentShape(.rect(cornerRadius: 22))
+                Spacer(minLength: 28)
+                Text(title).font(.system(size: 18, weight: .semibold)).foregroundStyle(StudioStyle.ink)
+                Text(subtitle).font(.system(size: 13.5, weight: .medium)).foregroundStyle(StudioStyle.ink2).padding(.top, 6)
+                Text(detail).font(.system(size: 13.5)).foregroundStyle(StudioStyle.ink3).padding(.top, 6)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(26).frame(maxWidth: .infinity, minHeight: 220, alignment: .topLeading)
+            .background(selected ? StudioStyle.surface : .clear, in: .rect(cornerRadius: 18))
+            .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(selected ? StudioStyle.ink3 : StudioStyle.line, lineWidth: selected ? 1.5 : 1) }
+            .contentShape(.rect(cornerRadius: 18))
         }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

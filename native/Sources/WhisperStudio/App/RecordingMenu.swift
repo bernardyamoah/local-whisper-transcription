@@ -7,7 +7,7 @@ struct RecordingMenu: View {
         Button("Open Whisper Studio") { openWindow(id: "studio"); NSApp.activate(ignoringOtherApps: true) }
         Divider()
         if store.recording.active {
-            Text("Recording · \(StudioStyle.time(store.recording.elapsed ?? 0))")
+            Text("Recording, \(StudioStyle.time(store.recording.elapsed ?? 0))")
             Button("Stop Recording") { Task { await store.stopRecording(); openWindow(id: "studio") } }.disabled(store.busy)
         } else {
             Button("Record Meeting") { Task { await store.startRecording() } }.disabled(store.api == nil || store.busy)

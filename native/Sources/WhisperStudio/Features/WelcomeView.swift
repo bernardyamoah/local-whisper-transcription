@@ -1,145 +1,161 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct WelcomeView: View {
     @Environment(StudioStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var scene = 0
+    @State private var step = 0
     @State private var saving = false
-    @State private var audio = WelcomeAudio()
-    @State private var speech = WelcomeSpeech()
+    @State private var dropping = false
 
-    private let titles = ["Every voice.\nSomething worth keeping.", "Hear it. See it. Keep it.", "Choose where it happens.", "", "Now, make it yours.", "Your next idea starts here."]
-    private let subtitles = ["Whisper Studio", "Your words, finding their place.", "You can change this anytime.", "", "Speak a thought. Watch it take shape.", "Bring a recording. Or start something new."]
+    private let count = 6
+    private var local: Bool { store.preferences.transcriptionProvider == "local" }
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                if scene > 0 {
-                    Button("Back", systemImage: "chevron.left") { move(to: scene - 1) }
-                        .buttonStyle(.plain).keyboardShortcut(.leftArrow, modifiers: [])
+            HStack(spacing: 6) {
+                ForEach(0..<count, id: \.self) { index in
+                    Capsule().fill(index == step ? StudioStyle.ink : index < step ? StudioStyle.ink3 : StudioStyle.line)
+                        .frame(width: index == step ? 28 : 8, height: 4)
                 }
-                Spacer()
-            }.frame(height: 28).padding(28)
-
-            ZStack {
-                VStack(spacing: 26) {
-                    if scene != 3 { illustration.frame(height: (scene == 1 || scene == 4) ? 300 : scene == 2 ? 100 : 210) }
-                    VStack(spacing: 14) {
-                        Text(scene == 3 ? (store.preferences.transcriptionProvider == "local" ? "Bring Whisper onto your Mac." : "Connect your cloud.") : titles[scene])
-                            .font(.system(size: scene == 0 ? 48 : 34, weight: .medium))
-                            .tracking(-1)
-                            .multilineTextAlignment(.center)
-                        Text(scene == 3 ? (store.preferences.transcriptionProvider == "local" ? "Download a model to transcribe offline." : "Your Deepgram API key.") : subtitles[scene]).font(.body).foregroundStyle(.secondary)
-                    }
-                    if scene == 2 { providerChoices }
-                    if scene == 3 { WelcomeProviderSetup() }
-                }
-                .frame(maxWidth: 680)
-                .padding(.horizontal, 32)
-                .id(scene)
-                .transition(reduceMotion ? .opacity : .modifier(
-                    active: WelcomeSceneTransition(progress: 1),
-                    identity: WelcomeSceneTransition(progress: 0)))
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            VStack(spacing: 22) {
-                HStack(spacing: 12) {
-                    if scene == 5 {
-                        StudioGlassGroup(spacing: 12) {
-                            HStack(spacing: 12) {
-                                Button("Explore first") { Task { await finish(importRecording: false) } }.studioButton()
-                                Button("Import recording", systemImage: "square.and.arrow.down") {
-                                    Task { await finish(importRecording: true) }
-                                }.studioButton(.primary).keyboardShortcut(.defaultAction)
-                            }
-                        }
-                    } else {
-                        advanceButton
-                    }
-                    if saving { ProgressView().controlSize(.small) }
-                }.controlSize(.large).disabled(saving)
-                HStack(spacing: 8) {
-                    ForEach(0..<6) { index in
-                        Capsule().fill(.primary.opacity(index == scene ? 0.75 : 0.16))
-                            .frame(width: index == scene ? 22 : 6, height: 6)
-                    }
+            .frame(maxWidth: .infinity).frame(height: 52)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Step \(step + 1) of \(count)")
+            .overlay(alignment: .trailing) {
+                if step < count - 1 {
+                    Button("Skip") { move(to: count - 1) }.buttonStyle(.plain).font(.system(size: 13)).foregroundStyle(StudioStyle.ink3)
+                        .padding(.trailing, 20)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Step \(scene + 1) of 6")
-            }.padding(.top, 28).padding(.bottom, 40)
+            }
+
+            Group {
+                switch step {
+                case 0: splashStep
+                case 1: tourStep
+                case 2: whereStep
+                case 3: modelStep
+                case 4: voiceStep
+                default: readyStep
+                }
+            }
+            .frame(maxWidth: 980)
+            .padding(.horizontal, 64)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .id(step)
+            .transition(.opacity)
+
+            if step > 0 { footer }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            ZStack {
-                DesktopBackdrop().ignoresSafeArea()
-                Color.black.opacity(0.34).ignoresSafeArea()
-            }
-        }
-        .onAppear {
-            audio.startMusic()
-            audio.play("arrival")
-        }
-        .onDisappear { speech.stop(); audio.stopAll() }
+        .background { StudioStyle.paper.ignoresSafeArea() }
     }
 
-    @ViewBuilder private var illustration: some View {
-        switch scene {
-        case 0:
-            VoiceRibbon().frame(maxWidth: 660)
-        case 1:
-            WelcomeListeningScene(audio: audio)
-        case 4:
-            WelcomeVoiceScene(speech: speech)
-        case 2:
-            VoiceRibbon(active: false, compact: true).frame(width: 340)
-        default:
-            VoiceRibbon(compact: true).frame(maxWidth: 480)
+    private var splashStep: some View {
+        VStack(spacing: 28) {
+            Text("Welcome to Whisper Studio").font(.system(size: 34, weight: .semibold)).tracking(-0.6).foregroundStyle(StudioStyle.ink)
+                .multilineTextAlignment(.center)
+            Button { move(to: 1) } label: { Label("Let's begin", systemImage: "arrow.right").labelStyle(TrailingIconLabel()) }
+                .studioButton(.primary).controlSize(.large).keyboardShortcut(.defaultAction)
         }
     }
 
-    private var providerChoices: some View {
-        StudioGlassGroup(spacing: 12) {
-            HStack(spacing: 12) {
-                WelcomeChoice(title: "On this Mac", subtitle: "Local model · Works offline", icon: "laptopcomputer",
-                              selected: store.preferences.transcriptionProvider == "local") {
-                    store.preferences.transcriptionProvider = "local"
+    private var tourStep: some View {
+        VStack(alignment: .leading, spacing: 36) {
+            heading("What it does", "Record, read, and find your words.")
+            WelcomeTour()
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var voiceStep: some View {
+        HStack(alignment: .center, spacing: 72) {
+            heading("Try your voice", "Say a few words to check your microphone. You can skip this.")
+                .frame(width: 340, alignment: .leading)
+            WelcomeVoiceTest().frame(maxWidth: .infinity)
+        }
+    }
+
+    private var whereStep: some View {
+        VStack(alignment: .leading, spacing: 36) {
+            heading("Where should transcription run?", "You can change this later in Settings.")
+            HStack(spacing: 20) {
+                WelcomeChoice(title: "On this Mac", subtitle: "Local model, works offline",
+                              detail: "Whisper runs on your Mac's own chip. Nothing is uploaded.", icon: "laptopcomputer",
+                              selected: local) { store.preferences.transcriptionProvider = "local" }
+                WelcomeChoice(title: "Deepgram", subtitle: "Cloud, API key required",
+                              detail: "Faster on long files. Audio is sent to Deepgram for the files you choose.", icon: "cloud",
+                              selected: !local) { store.preferences.transcriptionProvider = "deepgram" }
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var modelStep: some View {
+        HStack(alignment: .center, spacing: 72) {
+            VStack(alignment: .leading, spacing: 0) {
+                heading(local ? "Download a model" : "Connect Deepgram", local ? "Needed to transcribe offline." : "Your Deepgram API key.")
+            }.frame(width: 340, alignment: .leading)
+            WelcomeProviderSetup().frame(maxWidth: .infinity)
+        }
+    }
+
+    private var readyStep: some View {
+        VStack(spacing: 32) {
+            heading("You're all set", "Import a file or start a recording.", centered: true)
+            VStack(spacing: 14) {
+                Image(systemName: "arrow.down.to.line").font(.system(size: 20, weight: .medium)).foregroundStyle(StudioStyle.ink)
+                    .frame(width: 44, height: 44).background(StudioStyle.hover, in: .circle)
+                Text("Drop an audio or video file here.").font(.system(size: 15)).foregroundStyle(StudioStyle.ink2)
+            }
+            .frame(maxWidth: 720).frame(height: 200)
+            .background(dropping ? StudioStyle.hover : StudioStyle.surface, in: .rect(cornerRadius: 20))
+            .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(dropping ? StudioStyle.ink3 : StudioStyle.line) }
+            .dropDestination(for: URL.self) { urls, _ in
+                guard let url = urls.first else { return false }
+                Task {
+                    await finish(importRecording: false)
+                    await store.importFile(url)
                 }
-                WelcomeChoice(title: "Deepgram", subtitle: "Cloud · API key required", icon: "cloud",
-                              selected: store.preferences.transcriptionProvider == "deepgram") {
-                    store.preferences.transcriptionProvider = "deepgram"
-                }
+                return true
+            } isTargeted: { dropping = $0 }
+        }
+    }
+
+    private func heading(_ title: String, _ subtitle: String, centered: Bool = false) -> some View {
+        VStack(alignment: centered ? .center : .leading, spacing: 10) {
+            Text(title).font(.system(size: 34, weight: .semibold)).tracking(-0.6).foregroundStyle(StudioStyle.ink)
+                .multilineTextAlignment(centered ? .center : .leading)
+            Text(subtitle).font(.system(size: 16)).foregroundStyle(StudioStyle.ink2)
+        }
+    }
+
+    private var footer: some View {
+        HStack(spacing: 10) {
+            if local {
+                Label("Audio stays on this Mac", systemImage: "lock").font(.system(size: 13)).foregroundStyle(StudioStyle.ink3)
+            }
+            Spacer()
+            if saving { ProgressView().controlSize(.small) }
+            if step > 0 { Button("Back") { move(to: step - 1) }.studioButton().disabled(saving) }
+            if step == count - 1 {
+                Button("Explore first") { Task { await finish(importRecording: false) } }.studioButton().disabled(saving)
+                Button("Import recording", systemImage: "square.and.arrow.down") { Task { await finish(importRecording: true) } }
+                    .studioButton(.primary).keyboardShortcut(.defaultAction).disabled(saving)
+            } else {
+                Button(step == 3 && !providerReady ? "Skip for now" : "Continue", systemImage: "arrow.right") { move(to: step + 1) }
+                    .studioButton(.primary).keyboardShortcut(.defaultAction)
             }
         }
+        .controlSize(.large)
+        .padding(.horizontal, 64).frame(height: 84)
     }
 
     private var providerReady: Bool {
-        store.preferences.transcriptionProvider == "local"
-            ? store.environment?.models.contains(where: \.installed) == true
-            : store.environment?.deepgram.configured == true
-    }
-
-    @ViewBuilder private var advanceButton: some View {
-        let title = scene == 0 ? "Let's begin" : scene == 3 && !providerReady ? "Skip for now" : "Continue"
-        if scene == 4 {
-            Button(title, systemImage: "arrow.right") { move(to: scene + 1) }
-                .studioButton(.primary)
-        } else {
-            Button(title, systemImage: "arrow.right") { move(to: scene + 1) }
-                .studioButton(.primary)
-                .keyboardShortcut(.defaultAction)
-        }
+        local ? store.environment?.models.contains(where: \.installed) == true : store.environment?.deepgram.configured == true
     }
 
     private func move(to next: Int) {
-        guard (0..<6).contains(next), !saving else { return }
-        speech.stop()
-        audio.stop()
-        audio.suspend(next == 4)
-        if next != 1 && next != 4 { audio.play("arrival") }
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.65, dampingFraction: 1)) {
-            scene = next
-        }
+        guard (0..<count).contains(next), !saving else { return }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { step = next }
     }
 
     private func finish(importRecording: Bool) async {
@@ -147,5 +163,12 @@ struct WelcomeView: View {
         saving = true
         defer { saving = false }
         await store.completeWelcome(importRecording: importRecording)
+    }
+}
+
+/// Puts the icon after the title, as in "Let's begin →".
+private struct TrailingIconLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) { configuration.title; configuration.icon.imageScale(.small) }
     }
 }

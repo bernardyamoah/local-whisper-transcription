@@ -9,9 +9,7 @@ struct WhisperStudioApp: App {
         Window("Whisper Studio", id: "studio") {
             StudioRootView()
                 .environment(store)
-                .preferredColorScheme(store.showOnboarding ? .dark : store.scheme)
-                .containerBackground(.clear, for: .window)
-                .background { WindowTransparency(enabled: store.showOnboarding) }
+                .preferredColorScheme(store.scheme)
                 .tint(StudioStyle.accent)
                 .frame(minWidth: 900, minHeight: 660)
                 .task {

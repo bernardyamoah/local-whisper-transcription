@@ -8,15 +8,27 @@ struct StudioRootView: View {
         @Bindable var store = store
         Group {
             if store.loading {
-                VStack(spacing: 12) { CompanionOrb(active: true).frame(width: 180, height: 180); ProgressView("Opening your workspace") }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background { WorkspaceBackground() }
-            } else if store.api == nil {
-                ContentUnavailableView {
-                    Label("Unable to open the workspace", systemImage: "exclamationmark.triangle")
-                } description: { Text(store.error ?? "The local engine is unavailable.") } actions: {
-                    Button("Try Again") { Task { await store.start() } }
+                VStack(spacing: 14) {
+                    ProgressView().controlSize(.small)
+                    Text("Opening your workspace").font(.callout).foregroundStyle(StudioStyle.ink2)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background { WorkspaceBackground() }
+            } else if store.api == nil {
+                VStack(spacing: 20) {
+                    Image(systemName: "powerplug").font(.system(size: 20, weight: .medium)).foregroundStyle(StudioStyle.ink)
+                        .frame(width: 52, height: 52).background(StudioStyle.hover, in: .circle)
+                    VStack(spacing: 8) {
+                        Text("Unable to open the workspace").font(.system(size: 22, weight: .semibold))
+                        Text(store.error ?? "The local engine is unavailable.").font(.callout).foregroundStyle(StudioStyle.ink2)
+                            .multilineTextAlignment(.center).frame(maxWidth: 420)
+                    }
+                    Button("Try Again", systemImage: "arrow.clockwise") { Task { await store.start() } }.studioButton(.primary)
+                    Label("Your recordings and transcripts are safe on this Mac.", systemImage: "lock")
+                        .font(.caption).foregroundStyle(StudioStyle.ink3).padding(.top, 8)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background { WorkspaceBackground() }
             } else if store.showOnboarding {
                 WelcomeView()
             } else if store.route == .settings {
@@ -42,15 +54,7 @@ struct StudioRootView: View {
                 }
                 .navigationSplitViewStyle(.balanced)
                 .navigationTitle("Whisper Studio")
-                .toolbar(id: "workspace") {
-                    ToolbarItem(id: "import", placement: .primaryAction) {
-                        Button("Import", systemImage: "square.and.arrow.down") { store.showImporter = true }
-                            .disabled(store.busy || store.recording.active).help("Import recording — Command-O")
-                    }
-                    ToolbarItem(id: "new", placement: .primaryAction) {
-                        Button("New recording", systemImage: "plus") { store.route = .capture }.help("New recording — Command-N")
-                    }
-                }
+                .toolbar(removing: .title)
                 .background { WorkspaceBackground() }
             }
         }
@@ -66,12 +70,12 @@ struct StudioRootView: View {
                 HStack(spacing: 12) {
                     Label(error, systemImage: "exclamationmark.circle").font(.callout)
                     Button("Dismiss", systemImage: "xmark") { store.error = nil }.labelStyle(.iconOnly).buttonStyle(.plain)
-                }.padding().glassEffect(.regular, in: .rect(cornerRadius: 14)).padding().frame(maxWidth: 640)
+                }.padding().studioGlass(radius: 14).padding().frame(maxWidth: 640)
             }
         }
         .overlay(alignment: .bottom) {
             if let notice = store.notice {
-                Text(notice).font(.callout).padding().glassEffect(.regular, in: .capsule).padding()
+                Text(notice).font(.callout).padding(.horizontal, 16).padding(.vertical, 10).studioGlass(radius: 20).padding()
                     .task(id: notice) {
                         do { try await Task.sleep(for: .seconds(4)); store.notice = nil } catch { }
                     }
