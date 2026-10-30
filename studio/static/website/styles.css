@@ -332,12 +332,10 @@ video:focus-visible {
   height: 20px;
   color: var(--ink);
 }
-.points h3,
-.steps h3 {
+.points h3 {
   font: 600 16px/1.3 var(--font-body);
 }
-.points p,
-.steps p {
+.points p {
   color: var(--ink-2);
   font-size: 14.5px;
 }
@@ -463,58 +461,6 @@ video:focus-visible {
 .ledger dd .icon {
   width: 14px;
   height: 14px;
-}
-
-.video video {
-  width: 100%;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--paper-deep);
-}
-
-.steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.steps li {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-.num {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  font-size: 13px;
-  font-weight: 600;
-}
-.install-note {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 40px;
-  padding: 20px 24px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-.install-note p {
-  flex: 1;
-  color: var(--ink-2);
-  font-size: 14px;
-}
-.install-note .button {
-  height: 44px;
-  font-size: 15px;
 }
 
 .faq {
@@ -839,8 +785,7 @@ video:focus-visible {
     flex-direction: row;
     gap: 24px;
   }
-  .cards,
-  .steps {
+  .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -982,8 +927,7 @@ video:focus-visible {
     flex-direction: column;
     gap: 0;
   }
-  .cards,
-  .steps {
+  .cards {
     grid-template-columns: minmax(0, 1fr);
   }
   .card {
@@ -1006,10 +950,6 @@ video:focus-visible {
     padding: 0;
     background: none;
     white-space: normal;
-  }
-  .install-note {
-    flex-direction: column;
-    align-items: stretch;
   }
   .closing {
     padding-block: 72px 56px;

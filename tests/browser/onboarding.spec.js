@@ -51,7 +51,7 @@ test("mobile menu opens and closes after choosing a section", async ({
   await page.getByLabel("Menu").click();
   const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
   await expect(mobileNav).toBeVisible();
-  await mobileNav.getByRole("link", { name: "Install" }).click();
+  await mobileNav.getByRole("link", { name: "Privacy" }).click();
   await expect(mobileNav).toBeHidden();
 });
 
