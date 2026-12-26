@@ -1,0 +1,24 @@
+# Whisper Studio
+
+> A Mac app that turns recordings, meetings, audio and video into text on your own Mac.
+
+- Records the microphone and the Mac's sound, such as Zoom, Meet, Teams or a podcast. No bot joins the call.
+- Transcribes audio and video files, including MP3, M4A, WAV, MP4 and voice notes, and can detect the language.
+- You can edit the text, click a line to hear it, mark moments while recording, and search every transcript.
+- Makes meeting notes with decisions, action items and questions.
+- Exports SRT, VTT, Markdown, PDF and DOCX, and to Notion and Obsidian.
+- Needs macOS 15 or later and an Apple silicon Mac (M1 or newer).
+- It is a preview and isn't notarised by Apple yet, so macOS may block the first launch. The home page shows how to open it.
+
+## Privacy
+
+- Whisper runs on the Mac. There is no account and no upload.
+- It works offline once a speech model is downloaded.
+- Deepgram, a cloud service, is used only for files where you choose it.
+
+## Links
+
+- [Home page](https://transcribe.bernardyamoah.com/): features, privacy and answers to common questions
+- [Download for Mac](https://transcribe.bernardyamoah.com/download/Whisper-Studio.dmg): the latest version, as a DMG
+- [Latest version](https://transcribe.bernardyamoah.com/api/releases/latest): version number, size and checksum, as JSON
+- [Guide and source code](https://github.com/bernardyamoah/local-whisper-transcription)
